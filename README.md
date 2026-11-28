@@ -31,9 +31,9 @@ melalui pencegahan, pengurangan, daur ulang, dan penggunaan kembali.
 
 | Anggota | Peran | Tabel yang Dipegang | Branch |
 |---|---|---|---|
-| [Nama Ketua] | Ketua / Integrasi | `waste_categories`, `reward_items` | `feature/waste-categories`, `feature/reward-items` |
-| [Nama Anggota 2] | Anggota | `deposits` | `feature/deposits` |
-| [Nama Anggota 3] | Anggota | `redemptions` | `feature/redemptions` |
+| [Kevin] | Ketua / Integrasi | `waste_categories`, `reward_items` | `feature/waste-categories`, `feature/reward-items` |
+| [nindy] | Anggota | `deposits` | `feature/deposits` |
+| [dinda] | Anggota | `redemptions` | `feature/redemptions` |
 
 > Catatan: tabel `users`, `password_reset_tokens`, `sessions`, dan `jobs`
 > **tidak dihitung** sebagai kuota tabel anggota sesuai ketentuan dokumen.
