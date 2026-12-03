@@ -22,6 +22,7 @@
         }
 
         h1 { margin: 0 0 20px; }
+        a { color: #405943; font-weight: 600; }
 
         .table-wrap {
             overflow-x: auto;
@@ -58,10 +59,9 @@
 <body>
     <main>
         <h1>Kategori Sampah</h1>
-                @can('manage-waste-categories')
-            <p>
-                <a href="{{ route('waste-categories.create') }}">+ Tambah Kategori</a>
-            </p>
+
+        @can('manage-waste-categories')
+            <p><a href="{{ route('waste-categories.create') }}">+ Tambah Kategori</a></p>
         @endcan
 
         @if (session('status'))
@@ -77,6 +77,9 @@
                         <th scope="col">Kelompok</th>
                         <th scope="col">Tarif poin</th>
                         <th scope="col">Status</th>
+                        @can('manage-waste-categories')
+                            <th scope="col">Tindakan</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -88,10 +91,18 @@
                                 {{ $category->points_per_unit }} poin/{{ $category->unit }}
                             </td>
                             <td>{{ $category->is_active ? 'Aktif' : 'Diarsipkan' }}</td>
+                            @can('manage-waste-categories')
+                                <td>
+                                    <a href="{{ route('waste-categories.edit', $category) }}"
+                                        aria-label="Ubah {{ $category->name }}">Ubah</a>
+                                </td>
+                            @endcan
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4">Belum ada kategori sampah.</td>
+                            <td colspan="{{ Gate::allows('manage-waste-categories') ? 5 : 4 }}">
+                                Belum ada kategori sampah.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
