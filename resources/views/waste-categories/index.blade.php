@@ -54,6 +54,22 @@
 
         tbody tr + tr { border-top: 1px solid #e8ebe4; }
         .nowrap { white-space: nowrap; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .archive-button {
+            padding: 5px 9px;
+            border: 1px solid #849588;
+            border-radius: 6px;
+            background: #fff;
+            color: #405943;
+            font: inherit;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -91,10 +107,27 @@
                                 {{ $category->points_per_unit }} poin/{{ $category->unit }}
                             </td>
                             <td>{{ $category->is_active ? 'Aktif' : 'Diarsipkan' }}</td>
+
                             @can('manage-waste-categories')
                                 <td>
-                                    <a href="{{ route('waste-categories.edit', $category) }}"
-                                        aria-label="Ubah {{ $category->name }}">Ubah</a>
+                                    <div class="actions">
+                                        <a href="{{ route('waste-categories.edit', $category) }}"
+                                            aria-label="Ubah {{ $category->name }}">Ubah</a>
+
+                                        @if ($category->is_active)
+                                            <form method="POST"
+                                                action="{{ route('waste-categories.archive', $category) }}"
+                                                onsubmit="return confirm('Arsipkan kategori ini?')">
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button type="submit" class="archive-button"
+                                                    aria-label="Arsipkan {{ $category->name }}">
+                                                    Arsipkan
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             @endcan
                         </tr>

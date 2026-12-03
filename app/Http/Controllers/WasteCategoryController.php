@@ -51,6 +51,14 @@ class WasteCategoryController extends Controller
             ->route('waste-categories.index')
             ->with('status', 'Kategori sampah berhasil diperbarui.');
     }
+        public function archive(WasteCategory $wasteCategory): RedirectResponse
+    {
+        $wasteCategory->update(['is_active' => false]);
+
+        return redirect()
+            ->route('waste-categories.index')
+            ->with('status', 'Kategori sampah berhasil diarsipkan.');
+    }
 
     private function validateCategory(Request $request, ?WasteCategory $category = null): array
     {

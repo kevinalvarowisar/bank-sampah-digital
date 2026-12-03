@@ -22,4 +22,7 @@ Route::middleware(['auth', 'can:manage-waste-categories'])->group(function () {
 
     Route::patch('/waste-categories/{wasteCategory}', [WasteCategoryController::class, 'update'])
         ->name('waste-categories.update');
+
+    Route::patch('/waste-categories/{wasteCategory}/archive', [WasteCategoryController::class, 'archive'])
+        ->name('waste-categories.archive');
 });
