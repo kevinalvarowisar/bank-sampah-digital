@@ -1,87 +1,92 @@
-# Bank Sampah Digital
+# SampahKu
 
-Aplikasi web berbasis Laravel untuk mengelola **bank sampah digital** — warga menyetor
-sampah anorganik terpilah untuk dikonversi menjadi saldo poin, yang dapat ditukar
-dengan sembako/kebutuhan pokok.
+SampahKu adalah aplikasi Laravel untuk operasional bank sampah. Petugas membuat akun nasabah, mencatat sampah anorganik terpilah, dan melayani penukaran poin menjadi sembako. Nasabah masuk dengan nomor telepon atau kode untuk melihat saldo dan riwayat transaksi sendiri.
 
-## 🎯 Keselarasan SDGs
+Proyek ini menggunakan konsep rancangan EcoPoin dengan nama akhir **SampahKu**.
 
-Proyek ini mendukung **SDG 12: Responsible Consumption and Production**,
-khususnya target **12.5** — mengurangi produksi limbah secara signifikan
-melalui pencegahan, pengurangan, daur ulang, dan penggunaan kembali.
+## Masalah, SDG, dan manfaat
 
-## 💰 Business Value
+Pencatatan manual menyulitkan petugas untuk mencocokkan timbangan, saldo, dan stok. SampahKu mendukung **SDG 12, target 12.5** dengan mencatat sampah yang dikumpulkan untuk daur ulang dan memberi insentif bagi nasabah yang memilah sampah.
 
-| Aspek | Nilai Bisnis |
+| Manfaat | Indikator yang dapat diukur |
 |---|---|
-| Efisiensi rantai distribusi | Memangkas peran pengepul konvensional — warga mendapat harga poin lebih adil |
-| Ekonomi mikro | Warga memperoleh "dompet digital" dari sampah → daya beli rumah tangga naik |
-| Operasional bank sampah | Rekap stok & transaksi otomatis, menggantikan pencatatan manual |
-| Lingkungan | Volume sampah ke TPA turun; sampah terpilah bernilai jual lebih tinggi |
+| Mengetahui jumlah sampah yang terkumpul | Total kg atau pcs per jenis sampah. Satuan dihitung terpisah. |
+| Memantau manfaat untuk nasabah | Jumlah nasabah, poin dari setoran, dan poin yang ditukar. |
+| Mempermudah rekap operasional | Bandingkan waktu rekap manual dengan rekap SampahKu untuk jumlah transaksi yang sama. |
 
-## 🛠️ Tech Stack
+Angka pengurangan sampah ke TPA dan penghematan waktu memerlukan pengukuran lapangan. Dashboard menggunakan data transaksi yang tercatat.
 
-- **PHP** 8.2+
-- **Laravel** (versi stabil terbaru)
-- **MySQL**
-- **Blade** (dengan sedikit Livewire untuk interaksi transaksi)
-- **Vite + Tailwind CSS**
+## Alur MVP
 
-## 👥 Tim & Pembagian Tabel
+1. Petugas mencari nasabah atau membuat akun baru. Sistem membuat kode nasabah.
+2. Petugas memilih jenis sampah dan memasukkan jumlah hasil timbang atau jumlah pcs. Server menghitung **jumlah × poin per satuan**, dengan pembulatan ke poin bulat terdekat.
+3. Petugas memilih sembako dan jumlah unit. Server memeriksa saldo dan stok, lalu menyimpan penukaran serta mengurangi keduanya dalam satu transaksi database.
+4. Nasabah melihat saldo dan transaksi terbarunya. Petugas melihat ringkasan sampah dan poin.
+5. Petugas bisa mengarsipkan item katalog dan membatalkan transaksi yang salah. Pembatalan mengembalikan saldo atau stok sesuai jenis transaksi. Setoran hanya bisa dibatalkan jika saldo cukup untuk menarik kembali poinnya.
 
-| Anggota | Peran | Tabel yang Dipegang | Branch |
+Versi ini mencatat satu jenis sampah atau satu produk per transaksi. Untuk mengikuti contoh rancangan dengan tiga jenis sampah, masukkan tiga setoran berturut-turut.
+
+## Teknologi
+
+- Laravel 13, PHP 8.3–8.5, dan Composer 2.
+- MySQL dengan ekstensi PHP `pdo_mysql`.
+- Blade dan CSS lokal. Aplikasi bisa dijalankan tanpa Node.js.
+
+## ERD
+
+![ERD SampahKu](docs/erd.png)
+
+`users` menyimpan akun dan saldo. `waste_categories` dan `reward_items` menyimpan katalog. `deposits` dan `redemptions` menyimpan relasi ke nasabah dan item, serta salinan nama dan tarif saat transaksi. Salinan ini menjaga riwayat jika katalog diperbarui. Arsip dan pembatalan menjaga catatan transaksi untuk penelusuran.
+
+## Pembagian tugas
+
+Nama mengikuti README awal. Lengkapi nama dan NIM di dokumen tim sebelum pengumpulan.
+
+| Anggota | Tabel utama | Tanggung jawab | Branch |
 |---|---|---|---|
-| [Kevin] | Ketua / Integrasi | `waste_categories`, `reward_items` | `feature/waste-categories`, `feature/reward-items` |
-| [nindy] | Anggota | `deposits` | `feature/deposits` |
-| [dinda] | Anggota | `redemptions` | `feature/redemptions` |
+| Kevin | `waste_categories`, `reward_items` | Katalog, validasi tarif dan stok, arsip, integrasi | `feature/waste-categories`, `feature/reward-items` |
+| Nindy | `deposits` | Form setoran, perhitungan poin, riwayat, pembatalan | `feature/deposits` |
+| Dinda | `redemptions` | Form penukaran, validasi saldo dan stok, pembatalan | `feature/redemptions` |
 
-> Catatan: tabel `users`, `password_reset_tokens`, `sessions`, dan `jobs`
-> **tidak dihitung** sebagai kuota tabel anggota sesuai ketentuan dokumen.
+Untuk setiap tabel, anggota menguasai migration, relasi Eloquent, data contoh, controller, validasi, dan tampilan. Tabel akun `users` di luar kuota anggota.
 
-## 🗺️ Entity Relationship Diagram (ERD)
+## Instalasi lokal
 
-![ERD Bank Sampah Digital](docs/erd.png)
+1. Ekstrak proyek dan buka folder `sampahku` di terminal. Jalankan `php -v` dan `composer --version` untuk memastikan keduanya terpasang.
+2. Aktifkan MySQL. Buat database bernama `sampahku`, misalnya melalui phpMyAdmin atau dengan SQL berikut.
 
-> File ERD disimpan di `docs/erd.png` (menyusul setelah rancangan final).
+   ```sql
+   CREATE DATABASE sampahku CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-## 🚀 Alur Transaksi MVP
+3. Salin konfigurasi. Di Windows PowerShell, jalankan `Copy-Item .env.example .env`. Di macOS/Linux, jalankan `cp .env.example .env`. Isi `DB_USERNAME` dan `DB_PASSWORD` sesuai akun MySQL lokal.
+4. Jalankan perintah ini satu per satu.
 
-1. **Warga setor sampah** → pilih `waste_category` + input berat (kg)
-   → sistem hitung `berat × harga_poin_per_kg = poin`
-   → tersimpan di `deposits`, saldo poin warga bertambah
-2. **Warga tukar poin** → pilih `reward_item`
-   → validasi saldo cukup & stok tersedia
-   → tersimpan di `redemptions`, saldo berkurang & stok reward berkurang
-3. **Admin lihat laporan** → total sampah per kategori & total poin tersalurkan
+   ```sh
+   composer install
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+   ```
 
-## 📦 Panduan Instalasi Lokal
+5. Buka [SampahKu lokal](http://127.0.0.1:8000).
 
-```bash
-git clone https://github.com/[username-github]/bank-sampah-digital.git
-cd bank-sampah-digital
-git checkout develop
+| Akun demo | Nomor atau kode | Kata sandi lokal |
+|---|---|---|
+| Admin | `081200000001` | `AdminDemo123!` |
+| Bu Sari | `SK-DEMO` atau `081200000002` | `SariDemo123!` |
 
-composer install
-cp .env.example .env
-php artisan key:generate
+Seeder akun contoh hanya berjalan di lingkungan lokal atau pengujian. Untuk pengumpulan, sertakan `composer.lock` yang dihasilkan Composer dan simpan kredensial lokal di `.env`.
 
-# Sesuaikan kredensial database di file .env, lalu:
-php artisan migrate --seed
-php artisan storage:link
-npm install && npm run dev
+## Demo singkat
 
-php artisan serve
-```
+Gunakan database awal dengan saldo Sari 0. Masuk sebagai admin dan catat PET 2 kg (60 poin), kardus 4 kg (60 poin), serta botol kaca 10 pcs (30 poin). Saldo menjadi 150. Tukar satu Beras 1 kg dengan biaya 140 poin. Saldo menjadi **10** dan stok beras berubah dari **20 ke 19**. Keluar, lalu masuk sebagai Sari dan periksa riwayatnya. Angka 50 poin pada rancangan awal mencakup tambahan saldo awal 40 poin.
 
-Buka `http://127.0.0.1:8000`.
+## Alur kerja GitHub
 
-## 🌿 Git Workflow Tim
+1. Buat satu repositori tim dan undang dosen `@rudyekoprasetya` sejak minggu pertama.
+2. Buat `main` untuk rilis, `develop` untuk integrasi, dan cabang `feature/*` untuk kontribusi anggota.
+3. Buka PR dari `feature/*` ke `develop`. Minta minimal satu persetujuan anggota lain sebelum merge. Gunakan PR untuk rilis ke `main` dan hindari push langsung ke dua cabang utama.
+4. Pakai pesan commit seperti `feat: validasi saldo penukaran`, `fix:`, `docs:`, atau `refactor:`. Setiap anggota mengerjakan, meninjau, serta mencatat kontribusi melalui akun masing-masing.
 
-- Branch utama: `main` (rilis stabil) dan `develop` (integrasi)
-- Setiap anggota bekerja di `feature/<nama-tabel>`-nya
-- Semua merge ke `develop` lewat **Pull Request** dengan **minimal 1 approval**
-- Konvensi commit: `feat:`, `fix:`, `docs:`, `refactor:`
-
-## 📄 Lisensi
-
-Dikembangkan untuk Proyek Akhir Semester — Pemrograman Web Full Stack.
+[Buka panduan belajar dan uji manual](docs/PANDUAN-BELAJAR.md).
