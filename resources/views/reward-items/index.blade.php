@@ -68,6 +68,9 @@
                         <th scope="col">Biaya poin</th>
                         <th scope="col">Stok</th>
                         <th scope="col">Status</th>
+                        @can('manage-reward-items')
+                            <th scope="col">Tindakan</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -77,10 +80,19 @@
                             <td class="nowrap">{{ $item->points_cost }} poin</td>
                             <td class="nowrap">{{ $item->stock }} unit</td>
                             <td>{{ $item->is_active ? 'Aktif' : 'Diarsipkan' }}</td>
+
+                            @can('manage-reward-items')
+                                <td>
+                                    <a href="{{ route('reward-items.edit', $item) }}"
+                                        aria-label="Ubah {{ $item->name }}">Ubah</a>
+                                </td>
+                            @endcan
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4">Belum ada produk sembako.</td>
+                            <td colspan="{{ Gate::allows('manage-reward-items') ? 5 : 4 }}">
+                                Belum ada produk sembako.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
