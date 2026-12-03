@@ -70,6 +70,15 @@ class RewardItemController extends Controller
             ->with('status', 'Produk sembako berhasil diperbarui.');
     }
 
+    public function archive(RewardItem $rewardItem): RedirectResponse
+    {
+        $rewardItem->update(['is_active' => false]);
+
+        return redirect()
+            ->route('reward-items.index')
+            ->with('status', 'Produk sembako berhasil diarsipkan.');
+    }
+
     private function validateProduct(Request $request, ?RewardItem $item = null): array
     {
         $uniqueName = Rule::unique('reward_items', 'name');

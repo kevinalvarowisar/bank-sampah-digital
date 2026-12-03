@@ -22,4 +22,7 @@ Route::middleware(['auth', 'can:manage-reward-items'])->group(function () {
 
     Route::patch('/reward-items/{rewardItem}', [RewardItemController::class, 'update'])
         ->name('reward-items.update');
+
+    Route::patch('/reward-items/{rewardItem}/archive', [RewardItemController::class, 'archive'])
+        ->name('reward-items.archive');
 });

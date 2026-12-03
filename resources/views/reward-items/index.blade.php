@@ -46,6 +46,22 @@
 
         tbody tr + tr { border-top: 1px solid #e8ebe4; }
         .nowrap { white-space: nowrap; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .archive-button {
+            padding: 5px 9px;
+            border: 1px solid #849588;
+            border-radius: 6px;
+            background: #fff;
+            color: #405943;
+            font: inherit;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -83,8 +99,24 @@
 
                             @can('manage-reward-items')
                                 <td>
-                                    <a href="{{ route('reward-items.edit', $item) }}"
-                                        aria-label="Ubah {{ $item->name }}">Ubah</a>
+                                    <div class="actions">
+                                        <a href="{{ route('reward-items.edit', $item) }}"
+                                            aria-label="Ubah {{ $item->name }}">Ubah</a>
+
+                                        @if ($item->is_active)
+                                            <form method="POST"
+                                                action="{{ route('reward-items.archive', $item) }}"
+                                                onsubmit="return confirm('Arsipkan produk ini?')">
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button type="submit" class="archive-button"
+                                                    aria-label="Arsipkan {{ $item->name }}">
+                                                    Arsipkan
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             @endcan
                         </tr>
