@@ -34,5 +34,10 @@ class AppServiceProvider extends ServiceProvider
             'manage-redemptions',
             fn (User $user): bool => $user->role === 'petugas',
         );
+
+        Gate::define(
+            'manage-deposits',
+            fn (User $user): bool => $user->role === 'petugas',
+        );
     }
 }
