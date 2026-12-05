@@ -77,3 +77,13 @@ Route::get('/petugas/dashboard', function (Request $request) {
 
     return view('dashboard-petugas');
 })->middleware('auth')->name('petugas.dashboard');
+
+Route::get('/nasabah/dashboard', function (Request $request) {
+    $customer = $request->user();
+
+    abort_unless($customer->role === 'nasabah', 403);
+
+    return view('dashboard-nasabah', [
+        'customer' => $customer,
+    ]);
+})->middleware('auth')->name('nasabah.dashboard');
