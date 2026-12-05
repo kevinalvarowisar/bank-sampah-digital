@@ -24,5 +24,10 @@ class AppServiceProvider extends ServiceProvider
             'manage-reward-items',
             fn (User $user): bool => $user->role === 'petugas',
         );
+
+        Gate::define(
+            'manage-customer-accounts',
+            fn (User $user): bool => $user->role === 'petugas',
+        );
     }
 }

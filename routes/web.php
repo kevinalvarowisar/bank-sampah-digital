@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\RewardItemController;
 use App\Http\Controllers\WasteCategoryController;
 use Illuminate\Support\Facades\Route;
@@ -59,3 +60,13 @@ Route::middleware(['auth', 'can:manage-reward-items'])->group(function () {
     Route::patch('/reward-items/{rewardItem}/archive', [RewardItemController::class, 'archive'])
         ->name('reward-items.archive');
 });
+
+Route::middleware(['auth', 'can:manage-customer-accounts'])
+    ->prefix('customer-accounts')
+    ->name('customer-accounts.')
+    ->controller(CustomerAccountController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+    });
