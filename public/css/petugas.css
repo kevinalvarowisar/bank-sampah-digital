@@ -1,0 +1,150 @@
+:root {
+    --sage: #537157;
+    --sage-dark: #405943;
+    --sage-light: #e7eee4;
+    --ink: #26352c;
+    --muted: #5d6e62;
+    --cream: #f7f8f3;
+    --white: #fff;
+    --border: #dce4dc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: system-ui, sans-serif;
+}
+
+.site-header {
+    background: var(--sage);
+    color: var(--white);
+}
+
+.header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 20px;
+}
+
+.brand {
+    color: inherit;
+    font-size: 1.25rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.main-nav,
+.account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.main-nav a,
+.main-nav summary,
+.nav-unavailable {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.main-nav summary {
+    display: list-item;
+    cursor: pointer;
+}
+
+.main-nav a:hover,
+.main-nav summary:hover,
+.main-nav a[aria-current="page"] {
+    background: var(--sage-light);
+    color: var(--sage-dark);
+}
+
+.nav-unavailable {
+    opacity: 0.85;
+}
+
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-dropdown-menu {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 190px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--ink);
+}
+
+.nav-dropdown-menu .nav-unavailable {
+    color: var(--muted);
+}
+
+.account {
+    gap: 12px;
+}
+
+.account form {
+    margin: 0;
+}
+
+.account button {
+    padding: 7px 12px;
+    border: 1px solid var(--white);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.account button:hover {
+    background: var(--white);
+    color: var(--sage-dark);
+}
+
+.site-header :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.page-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px;
+}
+
+@media (max-width: 760px) {
+    .main-nav {
+        order: 1;
+        width: 100%;
+    }
+
+    .main-nav a,
+    .main-nav summary,
+    .nav-unavailable {
+        padding: 8px 10px;
+    }
+
+    .page-content {
+        padding: 24px 16px;
+    }
+}
