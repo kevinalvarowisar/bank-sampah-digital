@@ -82,11 +82,11 @@ Seeder akun contoh hanya berjalan di lingkungan lokal atau pengujian. Untuk peng
 
 Gunakan database awal dengan saldo Sari 0. Masuk sebagai admin dan catat PET 2 kg (60 poin), kardus 4 kg (60 poin), serta botol kaca 10 pcs (30 poin). Saldo menjadi 150. Tukar satu Beras 1 kg dengan biaya 140 poin. Saldo menjadi **10** dan stok beras berubah dari **20 ke 19**. Keluar, lalu masuk sebagai Sari dan periksa riwayatnya. Angka 50 poin pada rancangan awal mencakup tambahan saldo awal 40 poin.
 
+
 ## Alur kerja GitHub
 
-1. Buat satu repositori tim dan undang dosen `@rudyekoprasetya` sejak minggu pertama.
-2. Buat `main` untuk rilis, `develop` untuk integrasi, dan cabang `feature/*` untuk kontribusi anggota.
-3. Buka PR dari `feature/*` ke `develop`. Minta minimal satu persetujuan anggota lain sebelum merge. Gunakan PR untuk rilis ke `main` dan hindari push langsung ke dua cabang utama.
-4. Pakai pesan commit seperti `feat: validasi saldo penukaran`, `fix:`, `docs:`, atau `refactor:`. Setiap anggota mengerjakan, meninjau, serta mencatat kontribusi melalui akun masing-masing.
-
-[Buka panduan belajar dan uji manual](docs/PANDUAN-BELAJAR.md).
+1. Gunakan satu repositori tim dan undang dosen `@rudyekoprasetya` sebagai kolaborator.
+2. Branch `develop` adalah branch default dan tempat menggabungkan pekerjaan tim. Branch `main` digunakan untuk versi stabil yang siap didemonstrasikan.
+3. Kerjakan dan push perubahan ke branch `feature/*`, lalu buka Pull Request ke `develop`. Minimal satu anggota tim lain harus memberi **Approve** sebelum PR di-merge.
+4. Setelah fitur inti digabung dan lolos pengujian, buka Pull Request dari `develop` ke `main` untuk merilis versi demo. Push langsung ke `develop` dan `main` dilarang.
+5. Gunakan awalan `feat:` untuk fitur baru, `fix:` untuk perbaikan, `docs:` untuk dokumentasi, dan `refactor:` untuk perapian kode tanpa mengubah fungsinya.
