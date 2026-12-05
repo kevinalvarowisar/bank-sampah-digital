@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\RedemptionController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RewardItemController;
 use App\Http\Controllers\WasteCategoryController;
 use Illuminate\Http\Request;
@@ -16,8 +17,12 @@ Route::get('/', function () {
 Route::post('/login', [LoginController::class, 'store'])
     ->middleware(['guest', 'throttle:5,1']);
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
+Route::get('/dashboard', function (Request $request) {
+    return match ($request->user()->role) {
+        'petugas' => redirect()->route('petugas.dashboard'),
+        'nasabah' => redirect()->route('nasabah.dashboard'),
+        default => view('dashboard'),
+    };
 })->middleware('auth')->name('dashboard');
 
 Route::post('/logout', [LoginController::class, 'destroy'])
@@ -90,11 +95,9 @@ Route::get('/nasabah/dashboard', function (Request $request) {
     ]);
 })->middleware('auth')->name('nasabah.dashboard');
 
-Route::get('/petugas/laporan', function (Request $request) {
-    abort_unless($request->user()->role === 'petugas', 403);
-
-    return view('laporan-petugas');
-})->middleware('auth')->name('reports.index');
+Route::get('/petugas/laporan', [ReportController::class, 'index'])
+    ->middleware('auth')
+    ->name('reports.index');
 
 Route::middleware(['auth', 'can:manage-redemptions'])
     ->prefix('redemptions')
