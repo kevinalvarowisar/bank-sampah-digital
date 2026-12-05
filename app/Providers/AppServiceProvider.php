@@ -19,5 +19,10 @@ class AppServiceProvider extends ServiceProvider
             'manage-waste-categories',
             fn (User $user): bool => $user->role === 'petugas',
         );
+
+        Gate::define(
+            'manage-reward-items',
+            fn (User $user): bool => $user->role === 'petugas',
+        );
     }
 }
