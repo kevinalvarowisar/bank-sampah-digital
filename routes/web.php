@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerAccountController;
+use App\Http\Controllers\DepositController;
 use App\Http\Controllers\RedemptionController;
 use App\Http\Controllers\RewardItemController;
 use App\Http\Controllers\WasteCategoryController;
@@ -104,4 +105,15 @@ Route::middleware(['auth', 'can:manage-redemptions'])
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
         Route::patch('/{redemption}/cancel', 'cancel')->name('cancel');
+    });
+
+Route::middleware(['auth', 'can:manage-deposits'])
+    ->prefix('deposits')
+    ->name('deposits.')
+    ->controller(DepositController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::patch('/{deposit}/cancel', 'cancel')->name('cancel');
     });
