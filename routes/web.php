@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerAccountController;
+use App\Http\Controllers\RedemptionController;
 use App\Http\Controllers\RewardItemController;
 use App\Http\Controllers\WasteCategoryController;
 use Illuminate\Http\Request;
@@ -93,3 +94,14 @@ Route::get('/petugas/laporan', function (Request $request) {
 
     return view('laporan-petugas');
 })->middleware('auth')->name('reports.index');
+
+Route::middleware(['auth', 'can:manage-redemptions'])
+    ->prefix('redemptions')
+    ->name('redemptions.')
+    ->controller(RedemptionController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::patch('/{redemption}/cancel', 'cancel')->name('cancel');
+    });
