@@ -1,6 +1,6 @@
 # SampahKu
 
-SampahKu adalah aplikasi Laravel untuk operasional bank sampah. Petugas membuat akun nasabah, mencatat sampah anorganik terpilah, dan melayani penukaran poin menjadi sembako. Nasabah masuk dengan nomor telepon atau kode untuk melihat saldo dan riwayat transaksi sendiri.
+SampahKu adalah aplikasi Laravel untuk operasional bank sampah. Petugas membuat akun nasabah, mencatat sampah anorganik terpilah, dan melayani penukaran poin menjadi sembako. Nasabah masuk dengan nomor telepon atau kode nasabah untuk melihat saldo poinnya.
 
 Proyek ini menggunakan konsep rancangan EcoPoin dengan nama akhir **SampahKu**.
 
@@ -14,21 +14,21 @@ Pencatatan manual menyulitkan petugas untuk mencocokkan timbangan, saldo, dan st
 | Memantau manfaat untuk nasabah | Jumlah nasabah, poin dari setoran, dan poin yang ditukar. |
 | Mempermudah rekap operasional | Bandingkan waktu rekap manual dengan rekap SampahKu untuk jumlah transaksi yang sama. |
 
-Angka pengurangan sampah ke TPA dan penghematan waktu memerlukan pengukuran lapangan. Dashboard menggunakan data transaksi yang tercatat.
+Angka pengurangan sampah ke TPA dan penghematan waktu memerlukan pengukuran lapangan. Laporan petugas menggunakan data transaksi yang tercatat dan hanya menghitung transaksi yang belum dibatalkan.
 
 ## Alur MVP
 
 1. Petugas mencari nasabah atau membuat akun baru. Sistem membuat kode nasabah.
-2. Petugas memilih jenis sampah dan memasukkan jumlah hasil timbang atau jumlah pcs. Server menghitung **jumlah × poin per satuan**, dengan pembulatan ke poin bulat terdekat.
+2. Petugas memilih jenis sampah dan memasukkan hasil timbang atau jumlah pcs. Server menghitung **jumlah × poin per satuan**, lalu membulatkannya ke poin bulat terdekat.
 3. Petugas memilih sembako dan jumlah unit. Server memeriksa saldo dan stok, lalu menyimpan penukaran serta mengurangi keduanya dalam satu transaksi database.
-4. Nasabah melihat saldo dan transaksi terbarunya. Petugas melihat ringkasan sampah dan poin.
-5. Petugas bisa mengarsipkan item katalog dan membatalkan transaksi yang salah. Pembatalan mengembalikan saldo atau stok sesuai jenis transaksi. Setoran hanya bisa dibatalkan jika saldo cukup untuk menarik kembali poinnya.
+4. Nasabah melihat saldo di dashboard. Petugas melihat riwayat setoran, riwayat penukaran, serta ringkasan sampah dan poin.
+5. Petugas bisa mengarsipkan item katalog dan membatalkan transaksi yang salah. Pembatalan penukaran mengembalikan poin dan stok. Pembatalan setoran mengurangi poin yang sebelumnya ditambahkan jika saldo nasabah masih mencukupi.
 
 Versi ini mencatat satu jenis sampah atau satu produk per transaksi. Untuk mengikuti contoh rancangan dengan tiga jenis sampah, masukkan tiga setoran berturut-turut.
 
 ## Teknologi
 
-- Laravel 13, PHP 8.3–8.5, dan Composer 2.
+- Laravel 13, PHP 8.5 untuk setup yang telah diuji, dan Composer 2.
 - MySQL dengan ekstensi PHP `pdo_mysql`.
 - Blade dan CSS lokal. Aplikasi bisa dijalankan tanpa Node.js.
 
@@ -36,7 +36,9 @@ Versi ini mencatat satu jenis sampah atau satu produk per transaksi. Untuk mengi
 
 ![ERD SampahKu](docs/erd.png)
 
-`users` menyimpan akun dan saldo. `waste_categories` dan `reward_items` menyimpan katalog. `deposits` dan `redemptions` menyimpan relasi ke nasabah dan item, serta salinan nama dan tarif saat transaksi. Salinan ini menjaga riwayat jika katalog diperbarui. Arsip dan pembatalan menjaga catatan transaksi untuk penelusuran.
+Diagram menampilkan lima tabel inti. `users` menyimpan akun dan saldo poin. `waste_categories` dan `reward_items` menyimpan katalog. Setiap `deposits` terkait dengan satu nasabah dan satu kategori sampah. Setiap `redemptions` terkait dengan satu nasabah dan satu produk sembako.
+
+Nama dan tarif disalin saat transaksi agar riwayat tetap akurat ketika katalog diperbarui. Pengarsipan katalog dan pembatalan transaksi membantu menjaga catatan untuk penelusuran.
 
 ## Pembagian tugas
 
@@ -52,41 +54,62 @@ Untuk setiap tabel, anggota menguasai migration, relasi Eloquent, data contoh, c
 
 ## Instalasi lokal
 
-1. Ekstrak proyek dan buka folder `sampahku` di terminal. Jalankan `php -v` dan `composer --version` untuk memastikan keduanya terpasang.
+1. Clone atau ekstrak repositori, lalu buka folder proyek di terminal. Jalankan `php -v` dan `composer --version` untuk memastikan keduanya terpasang.
 2. Aktifkan MySQL. Buat database bernama `sampahku`, misalnya melalui phpMyAdmin atau dengan SQL berikut.
 
    ```sql
    CREATE DATABASE sampahku CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 
-3. Salin konfigurasi. Di Windows PowerShell, jalankan `Copy-Item .env.example .env`. Di macOS/Linux, jalankan `cp .env.example .env`. Isi `DB_USERNAME` dan `DB_PASSWORD` sesuai akun MySQL lokal.
-4. Jalankan perintah ini satu per satu.
+3. Salin `.env.example` menjadi `.env`. Di Windows PowerShell, jalankan `Copy-Item .env.example .env`. Di macOS atau Linux, jalankan `cp .env.example .env`. Atur koneksi berikut di `.env`. Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` dengan akun MySQL lokal.
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=sampahku
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+4. Jalankan perintah berikut satu per satu untuk memasang dependensi, membuat tabel, dan menyiapkan data demo.
 
    ```sh
    composer install
    php artisan key:generate
-   php artisan migrate --seed
-   php artisan serve
+   php artisan migrate
+   php artisan db:seed --class=DemoUserSeeder
+   php artisan db:seed --class=WasteCategorySeeder
+   php artisan db:seed --class=RewardItemSeeder
    ```
 
-5. Buka [SampahKu lokal](http://127.0.0.1:8000).
+5. Jika Admin Demo mendapat `403 Forbidden` saat membuka halaman petugas, atur peran akun demo di database lokal.
+
+   ```sh
+   php artisan tinker --execute="dump(\App\Models\User::where('email', 'admin.demo@sampahku.test')->update(['role' => 'petugas']));"
+   ```
+
+6. Jalankan `php artisan serve`, lalu buka [SampahKu lokal](http://127.0.0.1:8000).
 
 | Akun demo | Nomor atau kode | Kata sandi lokal |
 |---|---|---|
-| Admin | `081200000001` | `AdminDemo123!` |
+| Admin Demo | `081200000001` | `AdminDemo123!` |
 | Bu Sari | `SK-DEMO` atau `081200000002` | `SariDemo123!` |
 
-Seeder akun contoh hanya berjalan di lingkungan lokal atau pengujian. Untuk pengumpulan, sertakan `composer.lock` yang dihasilkan Composer dan simpan kredensial lokal di `.env`.
+Seeder akun contoh hanya berjalan di lingkungan lokal atau pengujian. Sertakan `composer.lock` dalam repositori dan simpan kredensial lokal di `.env`.
 
 ## Demo singkat
 
-Gunakan database awal dengan saldo Sari 0. Masuk sebagai admin dan catat PET 2 kg (60 poin), kardus 4 kg (60 poin), serta botol kaca 10 pcs (30 poin). Saldo menjadi 150. Tukar satu Beras 1 kg dengan biaya 140 poin. Saldo menjadi **10** dan stok beras berubah dari **20 ke 19**. Keluar, lalu masuk sebagai Sari dan periksa riwayatnya. Angka 50 poin pada rancangan awal mencakup tambahan saldo awal 40 poin.
+1. Gunakan data demo dengan saldo Bu Sari **0 poin** dan stok **20 unit** untuk Beras 1 kg.
+2. Masuk sebagai Admin Demo. Catat setoran PET 2 kg (60 poin), kardus 4 kg (60 poin), dan botol kaca 10 pcs (30 poin). Saldo Bu Sari menjadi **150 poin**.
+3. Tukar satu unit Beras 1 kg dengan biaya **140 poin**. Saldo Bu Sari menjadi **10 poin** dan stok beras turun dari **20 ke 19 unit**.
+4. Buka Laporan Petugas. Cek total sampah per jenis dan satuan, **150 poin dari setoran**, dan **140 poin yang ditukar** jika hanya transaksi demo ini yang aktif.
+5. Keluar, lalu masuk sebagai Bu Sari dan pastikan Dashboard Nasabah menampilkan **10 poin**.
 
 ## Alur kerja GitHub
 
-1. Buat satu repositori tim dan undang dosen `@rudyekoprasetya` sejak minggu pertama.
-2. Buat `main` untuk rilis, `develop` untuk integrasi, dan cabang `feature/*` untuk kontribusi anggota.
-3. Buka PR dari `feature/*` ke `develop`. Minta minimal satu persetujuan anggota lain sebelum merge. Gunakan PR untuk rilis ke `main` dan hindari push langsung ke dua cabang utama.
-4. Pakai pesan commit seperti `feat: validasi saldo penukaran`, `fix:`, `docs:`, atau `refactor:`. Setiap anggota mengerjakan, meninjau, serta mencatat kontribusi melalui akun masing-masing.
-
-[Buka panduan belajar dan uji manual](docs/PANDUAN-BELAJAR.md).
+1. Gunakan satu repositori tim dan undang dosen `@rudyekoprasetya` sebagai kolaborator.
+2. Branch `develop` adalah branch default dan tempat menggabungkan pekerjaan tim. Branch `main` digunakan untuk versi stabil yang siap didemonstrasikan.
+3. Kerjakan perubahan di branch terpisah, misalnya `feature/*` untuk fitur atau `docs/*` untuk dokumentasi. Push branch tersebut dan buka Pull Request ke `develop`. Minimal satu anggota tim lain harus memberi **Approve** sebelum PR di-merge.
+4. Setelah fitur inti digabung dan lolos pengujian, buka Pull Request dari `develop` ke `main` untuk merilis versi demo. Push langsung ke `develop` dan `main` dilarang.
+5. Gunakan awalan `feat:` untuk fitur baru, `fix:` untuk perbaikan, `docs:` untuk dokumentasi, dan `refactor:` untuk perapian kode tanpa mengubah fungsinya.
